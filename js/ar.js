@@ -48,7 +48,7 @@ export function createARExperience({
   apparatus,
   setXRFrameHandler,
   overlay,
-  stepCount = 6,
+  stepCount = 8,
   onStatus,
   onViewChange,
   onExit

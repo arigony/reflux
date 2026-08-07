@@ -6,11 +6,13 @@ const MIN_JACK_HEIGHT = 0.2;
 const MAX_JACK_HEIGHT = 0.62;
 
 const STEP_PIECES = Object.freeze([
+  ["bench", "stand"],
   ["bench", "stand", "lab-jack", "mantle"],
   ["bench", "stand", "lab-jack", "mantle", "flask"],
   ["bench", "stand", "lab-jack", "mantle", "flask", "clamp-lower"],
   ["bench", "stand", "lab-jack", "mantle", "flask", "clamp-lower", "condenser"],
   ["bench", "stand", "lab-jack", "mantle", "flask", "clamp-lower", "condenser", "clamp-upper"],
+  ["bench", "stand", "lab-jack", "mantle", "flask", "clamp-lower", "condenser", "clamp-upper", "faucet", "inlet-hose"],
   ["bench", "stand", "lab-jack", "mantle", "flask", "clamp-lower", "condenser", "clamp-upper", "faucet", "inlet-hose", "drain", "outlet-hose"]
 ]);
 
@@ -454,11 +456,11 @@ export function createApparatus() {
       });
       highlightComponent(component);
     });
-    if (stepIndex >= 5) setWaterFlow(true);
-    correctMarkers.visible = stepIndex === 2 || stepIndex === 4 || stepIndex === 5;
-    correctMarkers.children[0].visible = stepIndex === 2 || stepIndex === 5;
-    correctMarkers.children[1].visible = stepIndex === 4 || stepIndex === 5;
-    openTopMarker.visible = stepIndex === 3 || stepIndex === 5;
+    if (stepIndex >= 7) setWaterFlow(true);
+    correctMarkers.visible = stepIndex === 3 || stepIndex === 5 || stepIndex === 7;
+    correctMarkers.children[0].visible = stepIndex === 3 || stepIndex === 7;
+    correctMarkers.children[1].visible = stepIndex === 5 || stepIndex === 7;
+    openTopMarker.visible = stepIndex === 4 || stepIndex === 7;
   }
 
   function setClampContactState(state = null) {

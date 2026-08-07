@@ -6,12 +6,14 @@ const TARGET_HEIGHT_METERS = 0.48;
 const PREVIEW_PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 
 const GUIDED_TARGETS = Object.freeze([
-  Object.freeze(["stand", "lab-jack", "mantle"]),
+  Object.freeze(["stand"]),
+  Object.freeze(["lab-jack"]),
   Object.freeze(["flask"]),
   Object.freeze(["clamp-lower"]),
   Object.freeze(["condenser"]),
   Object.freeze(["clamp-upper"]),
-  Object.freeze(["inlet-hose", "outlet-hose"])
+  Object.freeze(["inlet-hose"]),
+  Object.freeze(["outlet-hose"])
 ]);
 
 function isIOSDevice() {
@@ -94,7 +96,7 @@ function createGuidedArrow(model, stepIndex) {
   return group;
 }
 
-function buildExportScene({ mode = "complete", stepIndex = 0, stepCount = 6 } = {}) {
+function buildExportScene({ mode = "complete", stepIndex = 0, stepCount = 8 } = {}) {
   const apparatus = createApparatus();
   apparatus.setReducedMotion(true);
 
@@ -138,7 +140,7 @@ function buildExportScene({ mode = "complete", stepIndex = 0, stepCount = 6 } = 
   return scene;
 }
 
-export function createQuickLookExperience({ stepCount = 6 } = {}) {
+export function createQuickLookExperience({ stepCount = 8 } = {}) {
   const supported = isIOSDevice();
   const ready = new Map();
   const pending = new Map();

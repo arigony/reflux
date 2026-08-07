@@ -9,7 +9,7 @@ import { createQuickLookExperience } from "./quicklook.js";
 const FALLBACK_AR_MESSAGE = "Este dispositivo ou navegador não oferece suporte à realidade aumentada. A montagem 3D continua disponível para explorar e montar.";
 const MODE_COPY = Object.freeze({
   explore: ["Explorar", "Montagem completa"],
-  guided: ["Montagem guiada", "Seis etapas essenciais"],
+  guided: ["Montagem guiada", "Oito etapas essenciais"],
   ar: ["Realidade aumentada", "Compare com a bancada real"]
 });
 

@@ -1,16 +1,18 @@
 export const GUIDED_GROUPS = Object.freeze([
-  Object.freeze(["stand", "lab-jack", "mantle"]),
+  Object.freeze(["stand"]),
+  Object.freeze(["lab-jack", "mantle"]),
   Object.freeze(["flask"]),
   Object.freeze(["clamp-lower"]),
   Object.freeze(["condenser"]),
   Object.freeze(["clamp-upper"]),
-  Object.freeze(["faucet", "inlet-hose", "drain", "outlet-hose"])
+  Object.freeze(["faucet", "inlet-hose"]),
+  Object.freeze(["drain", "outlet-hose"])
 ]);
 
 export class GuidedAssemblyController {
   constructor(steps) {
-    if (!Array.isArray(steps) || steps.length !== 6) {
-      throw new Error("A montagem guiada precisa ter exatamente seis etapas.");
+    if (!Array.isArray(steps) || steps.length !== GUIDED_GROUPS.length) {
+      throw new Error(`A montagem guiada precisa ter exatamente ${GUIDED_GROUPS.length} etapas.`);
     }
     this.steps = [...steps].sort((a, b) => a.id - b.id);
     this.index = 0;
