@@ -5,6 +5,15 @@ const USDZ_EXPORTER_URL = "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/j
 const TARGET_HEIGHT_METERS = 0.48;
 const PREVIEW_PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 
+const GUIDED_TARGETS = Object.freeze([
+  Object.freeze(["stand", "lab-jack", "mantle"]),
+  Object.freeze(["flask"]),
+  Object.freeze(["clamp-lower"]),
+  Object.freeze(["condenser"]),
+  Object.freeze(["clamp-upper"]),
+  Object.freeze(["inlet-hose", "outlet-hose"])
+]);
+
 function isIOSDevice() {
   return /iPad|iPhone|iPod/.test(navigator.userAgent)
     || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -19,12 +28,78 @@ function requestKey({ mode = "complete", stepIndex = 0 } = {}) {
   return mode === "guided" ? `guided:${stepIndex}` : "complete";
 }
 
+function findNamedObject(root, name) {
+  let match = null;
+  root.traverse((object) => {
+    if (!match && object.name === name) match = object;
+  });
+  return match;
+}
+
+function createGuidedArrow(model, stepIndex) {
+  const targetNames = GUIDED_TARGETS[Math.max(0, Math.min(stepIndex, GUIDED_TARGETS.length - 1))] ?? [];
+  const targetBounds = new THREE.Box3();
+  targetBounds.makeEmpty();
+
+  targetNames.forEach((name) => {
+    const object = findNamedObject(model, name);
+    if (!object || !object.visible) return;
+    const bounds = new THREE.Box3().setFromObject(object);
+    if (!bounds.isEmpty()) targetBounds.union(bounds);
+  });
+
+  if (targetBounds.isEmpty()) return null;
+
+  const targetCenter = targetBounds.getCenter(new THREE.Vector3());
+  const targetSize = targetBounds.getSize(new THREE.Vector3());
+  const arrowHeight = Math.max(0.5, Math.min(0.9, targetSize.y * 0.55 + 0.42));
+  const shaftLength = arrowHeight * 0.62;
+  const headLength = arrowHeight * 0.38;
+  const shaftRadius = 0.035;
+  const headRadius = 0.105;
+
+  const group = new THREE.Group();
+  group.name = "guided-arrow";
+
+  const material = new THREE.MeshStandardMaterial({
+    color: 0x00a881,
+    emissive: 0x00644d,
+    emissiveIntensity: 0.55,
+    roughness: 0.32,
+    metalness: 0.05
+  });
+
+  const shaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(shaftRadius, shaftRadius, shaftLength, 20),
+    material
+  );
+  shaft.position.y = headLength + shaftLength * 0.5;
+  group.add(shaft);
+
+  const head = new THREE.Mesh(
+    new THREE.ConeGeometry(headRadius, headLength, 24),
+    material
+  );
+  head.rotation.z = Math.PI;
+  head.position.y = headLength * 0.5;
+  group.add(head);
+
+  const clearance = Math.max(0.16, targetSize.y * 0.08);
+  group.position.set(
+    targetCenter.x,
+    targetBounds.max.y + clearance,
+    targetCenter.z
+  );
+
+  return group;
+}
+
 function buildExportScene({ mode = "complete", stepIndex = 0, stepCount = 6 } = {}) {
   const apparatus = createApparatus();
   apparatus.setReducedMotion(true);
 
+  const safeIndex = Math.max(0, Math.min(Number(stepIndex) || 0, stepCount - 1));
   if (mode === "guided") {
-    const safeIndex = Math.max(0, Math.min(Number(stepIndex) || 0, stepCount - 1));
     apparatus.setAssemblyStep(safeIndex, { animate: false, includeBench: false });
   } else {
     apparatus.setFullAssembly();
@@ -38,20 +113,26 @@ function buildExportScene({ mode = "complete", stepIndex = 0, stepCount = 6 } = 
   scene.add(model);
   scene.updateMatrixWorld(true);
 
-  let bounds = new THREE.Box3().setFromObject(model);
+  if (mode === "guided") {
+    const arrow = createGuidedArrow(model, safeIndex);
+    if (arrow) scene.add(arrow);
+    scene.updateMatrixWorld(true);
+  }
+
+  let bounds = new THREE.Box3().setFromObject(scene);
   const size = bounds.getSize(new THREE.Vector3());
   if (!Number.isFinite(size.y) || size.y <= 0) {
     throw new Error("Não foi possível calcular a escala da montagem para o Quick Look.");
   }
 
-  model.scale.multiplyScalar(TARGET_HEIGHT_METERS / size.y);
+  scene.scale.multiplyScalar(TARGET_HEIGHT_METERS / size.y);
   scene.updateMatrixWorld(true);
 
-  bounds = new THREE.Box3().setFromObject(model);
+  bounds = new THREE.Box3().setFromObject(scene);
   const center = bounds.getCenter(new THREE.Vector3());
-  model.position.x -= center.x;
-  model.position.z -= center.z;
-  model.position.y -= bounds.min.y;
+  scene.position.x -= center.x;
+  scene.position.z -= center.z;
+  scene.position.y -= bounds.min.y;
   scene.updateMatrixWorld(true);
 
   return scene;
