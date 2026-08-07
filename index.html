@@ -136,7 +136,7 @@
               <div class="progress-meta"><p class="eyebrow">Como funciona</p><strong id="reflux-how-counter">Etapa 1 de 5</strong></div>
               <div class="progress-track" aria-hidden="true"><span id="reflux-how-progress"></span></div>
               <h2 id="reflux-how-title">Aquecimento</h2>
-              <p class="panel-lead" id="reflux-how-text">A manta fornece energia térmica à mistura no balão. Quando o solvente atinge sua temperatura de ebulição, inicia-se a formação contínua de vapor.</p>
+              <p class="panel-lead" id="reflux-how-text">A mistura reacional é aquecida próxima à temperatura de ebulição do solvente por períodos prolongados. Isso fornece energia continuamente à reação, enquanto o refluxo reduz a perda de solvente por evaporação. Quando o solvente entra em ebulição, seus vapores sobem em direção ao condensador.</p>
               <p class="reflux-sequence-line">aquecimento → vaporização → condensação → retorno → ciclo contínuo</p>
               <div class="reflux-sequence-navigation"><button type="button" id="reflux-how-previous">Anterior</button><button class="primary-button" type="button" id="reflux-how-next">Próxima</button></div>
               <button class="context-action" id="reflux-how-play" type="button">▶ Iniciar sequência</button>
@@ -169,8 +169,9 @@
           <header class="reflux-theory__header">
             <p class="eyebrow">Fundamento experimental</p>
             <h2 id="reflux-theory-title">Entenda o refluxo</h2>
-            <p class="reflux-theory__lead">O <strong>refluxo</strong> é uma técnica de aquecimento amplamente utilizada em Química Orgânica para manter uma mistura reacional próxima à temperatura de ebulição do solvente por períodos prolongados, reduzindo sua perda por evaporação. Na sequência interativa acima, você acompanhou o princípio essencial: o solvente vaporiza, sobe até o condensador, perde calor, condensa e retorna ao balão.</p>
-            <p class="reflux-cycle" aria-label="Ciclo do refluxo">vaporização → condensação → retorno ao meio reacional</p>
+            <p class="reflux-theory__lead">No aquecimento sob <strong>refluxo</strong>, a mistura reacional é mantida próxima à temperatura de ebulição do solvente por períodos prolongados. Dessa forma, fornece-se energia continuamente à reação sem perder quantidades significativas de solvente por evaporação.</p>
+            <p class="reflux-theory__lead">Quando o solvente entra em ebulição, seus vapores sobem pelo sistema e alcançam o condensador Allihn. A circulação de água pela camisa externa remove calor do vapor; ao resfriar, ele condensa e retorna ao balão na forma líquida. Forma-se, assim, um ciclo contínuo de vaporização, condensação e retorno ao meio reacional, mantendo aproximadamente constante o volume da mistura durante o aquecimento prolongado.</p>
+            <p class="reflux-cycle" aria-label="Ciclo do refluxo">🔥 aquecimento → 💨 vaporização → ❄️ condensação → 💧 retorno ao balão → novo ciclo</p>
           </header>
 
           <div class="reflux-grid">
@@ -197,7 +198,7 @@
     <script>
       window.addEventListener("DOMContentLoaded", () => {
         const steps = [
-          ["Aquecimento", "A manta fornece energia térmica à mistura no balão. Quando o solvente atinge sua temperatura de ebulição, inicia-se a formação contínua de vapor.", "A mistura recebe energia térmica e o solvente entra em ebulição."],
+          ["Aquecimento", "A mistura reacional é aquecida próxima à temperatura de ebulição do solvente por períodos prolongados. Isso fornece energia continuamente à reação, enquanto o refluxo reduz a perda de solvente por evaporação. Quando o solvente entra em ebulição, seus vapores sobem em direção ao condensador.", "A mistura é mantida próxima à ebulição do solvente, com menor perda por evaporação."],
           ["Vaporização", "O vapor do solvente sobe do balão em direção ao condensador. A parte superior do sistema permanece aberta à atmosfera.", "O vapor sobe do balão para o condensador."],
           ["Condensação", "No condensador, a circulação de água remove calor do vapor. A água entra pelo bocal inferior e sai pelo superior, mantendo a camisa preenchida.", "O condensador remove calor e o vapor se transforma em líquido."],
           ["Retorno ao balão", "O líquido condensado escorre por ação da gravidade e retorna ao balão, em vez de ser coletado em outro recipiente.", "O condensado retorna ao balão por gravidade."],
