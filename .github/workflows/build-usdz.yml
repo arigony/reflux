@@ -1,0 +1,47 @@
+name: Build iPhone Quick Look model
+
+on:
+  push:
+    paths:
+      - 'scripts/export-usdz.mjs'
+      - 'js/apparatus.js'
+      - '.github/workflows/build-usdz.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-usdz:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install matching Three.js exporter
+        run: npm install --no-save three@0.169.0
+
+      - name: Export USDZ
+        run: node scripts/export-usdz.mjs
+
+      - name: Verify USDZ
+        run: |
+          test -s assets/reflux.usdz
+          ls -lh assets/reflux.usdz
+
+      - name: Commit USDZ
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/reflux.usdz
+          if git diff --cached --quiet; then
+            echo "USDZ already up to date."
+            exit 0
+          fi
+          git commit -m "Build iPhone Quick Look model"
+          git push origin HEAD:main
