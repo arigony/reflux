@@ -15,6 +15,38 @@
         }
       }
     </script>
+    <style>
+      .explore-tabs.explore-tabs--three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .reflux-process-overlay { position: absolute; top: .8rem; left: 50%; z-index: 3; transform: translateX(-50%); width: min(88%, 520px); padding: .7rem .9rem; border: 1px solid rgba(184,216,231,.95); border-radius: 12px; background: rgba(255,255,255,.93); box-shadow: 0 8px 24px rgba(27,63,52,.08); color: #174f68; text-align: center; backdrop-filter: blur(8px); pointer-events: none; }
+      .reflux-process-overlay strong { display: block; color: var(--green-dark); font-size: .78rem; }
+      .reflux-process-overlay span { display: block; margin-top: .18rem; font-size: .68rem; line-height: 1.4; }
+      .reflux-sequence-line { margin: .8rem 0 0; padding: .75rem .8rem; border-left: 3px solid var(--blue); border-radius: 0 9px 9px 0; background: var(--blue-soft); color: #174f68; font-size: .7rem; font-weight: 800; line-height: 1.5; }
+      .reflux-sequence-navigation { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin-top: 1rem; }
+      .reflux-sequence-note { margin: .7rem 0 0; color: var(--muted); font-size: .66rem; line-height: 1.45; }
+      #reflux-how-progress { width: 20%; }
+      .reflux-theory { max-width: 1500px; margin: 1.2rem auto 0; padding: clamp(1.25rem, 3vw, 2.2rem); border: 1px solid var(--line); border-radius: var(--radius); background: rgba(255,255,255,.94); box-shadow: var(--shadow); }
+      .reflux-theory__header { max-width: 930px; margin-bottom: 1.25rem; }
+      .reflux-theory h2 { margin: 0; font: 500 clamp(1.6rem, 3vw, 2.35rem)/1.12 Georgia, "Times New Roman", serif; letter-spacing: -.03em; }
+      .reflux-theory__lead { margin: .8rem 0 0; color: #465c55; font-size: .94rem; line-height: 1.7; }
+      .reflux-cycle { margin: 1rem 0 0; padding: .85rem 1rem; border-left: 3px solid var(--blue); border-radius: 0 10px 10px 0; background: var(--blue-soft); color: #174f68; font-weight: 800; letter-spacing: .01em; }
+      .reflux-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .9rem; }
+      .reflux-card { padding: 1.05rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-soft); }
+      .reflux-card h3 { margin: 0 0 .5rem; color: var(--green-dark); font-size: .95rem; }
+      .reflux-card p { margin: 0; color: #465c55; font-size: .82rem; line-height: 1.62; }
+      .reflux-safety { margin-top: .9rem; padding: 1rem; border: 1px solid #ead6a6; border-radius: 14px; background: var(--amber-soft); color: #654a1c; font-size: .82rem; line-height: 1.6; }
+      .reflux-safety strong { color: #5a3e10; }
+      .reflux-references { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+      .reflux-references h3 { margin: 0 0 .55rem; font-size: .82rem; }
+      .reflux-references ul { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .76rem; line-height: 1.6; }
+      .reflux-references a { color: var(--blue); text-underline-offset: 2px; }
+      @media (max-width: 760px) {
+        .explore-tabs.explore-tabs--three { grid-template-columns: repeat(2, minmax(0,1fr)); width: 100%; }
+        .explore-tabs.explore-tabs--three #how-reflux-tab { grid-column: 1 / -1; }
+        .explore-tabs.explore-tabs--three button { white-space: normal; line-height: 1.2; }
+        .reflux-grid { grid-template-columns: 1fr; }
+        .reflux-theory { padding: 1.1rem; }
+      }
+    </style>
   </head>
   <body>
     <a class="skip-link" href="#experience">Ir para a experiência</a>
@@ -40,9 +72,10 @@
           <section class="stage" aria-labelledby="stage-title">
             <div class="stage-heading">
               <div><p class="eyebrow" id="stage-kicker">Explorar</p><h1 id="stage-title">Montagem completa</h1></div>
-              <div class="explore-tabs" id="explore-tabs" aria-label="Vistas do modo explorar">
+              <div class="explore-tabs explore-tabs--three" id="explore-tabs" aria-label="Vistas do modo explorar">
                 <button class="is-active" type="button" data-explore-view="complete" aria-pressed="true">Montagem completa</button>
                 <button type="button" data-explore-view="glassware" aria-pressed="false">Conhecer as vidrarias</button>
+                <button type="button" id="how-reflux-tab" aria-pressed="false">Como funciona</button>
               </div>
             </div>
 
@@ -50,6 +83,7 @@
               <canvas id="scene-canvas" aria-label="Modelo tridimensional interativo de uma montagem de refluxo"></canvas>
               <div class="scene-loading" id="scene-loading" role="status"><span class="loading-ring" aria-hidden="true"></span>Preparando a bancada virtual…</div>
               <div class="canvas-help" id="canvas-help">Arraste para girar · use dois dedos ou a roda para aproximar</div>
+              <div class="reflux-process-overlay" id="reflux-process-overlay" hidden aria-live="polite"><strong id="reflux-overlay-title">Aquecimento</strong><span id="reflux-overlay-text">A mistura recebe energia térmica.</span></div>
               <div class="ar-overlay" id="ar-overlay" hidden>
                 <button class="ar-exit" type="button" data-ar-action="exit" aria-label="Sair da realidade aumentada">← Sair da RA</button>
                 <p class="ar-instruction" id="ar-instruction" aria-live="polite" role="status">Mova o celular lentamente para encontrar uma superfície.</p>
@@ -98,6 +132,17 @@
               <button class="context-action" id="context-action" type="button">Mostrar fluxo da água</button>
             </section>
 
+            <section id="how-reflux-panel" hidden>
+              <div class="progress-meta"><p class="eyebrow">Como funciona</p><strong id="reflux-how-counter">Etapa 1 de 5</strong></div>
+              <div class="progress-track" aria-hidden="true"><span id="reflux-how-progress"></span></div>
+              <h2 id="reflux-how-title">Aquecimento</h2>
+              <p class="panel-lead" id="reflux-how-text">A manta fornece energia térmica à mistura no balão. Quando o solvente atinge sua temperatura de ebulição, inicia-se a formação contínua de vapor.</p>
+              <p class="reflux-sequence-line">aquecimento → vaporização → condensação → retorno → ciclo contínuo</p>
+              <div class="reflux-sequence-navigation"><button type="button" id="reflux-how-previous">Anterior</button><button class="primary-button" type="button" id="reflux-how-next">Próxima</button></div>
+              <button class="context-action" id="reflux-how-play" type="button">▶ Iniciar sequência</button>
+              <p class="reflux-sequence-note">A montagem 3D permanece completa e inalterada; esta sequência explica o processo físico que ocorre durante o refluxo.</p>
+            </section>
+
             <section id="guided-panel" hidden>
               <div class="progress-meta"><p class="eyebrow">Montagem guiada</p><strong id="step-counter">Etapa 1 de 8</strong></div>
               <div class="progress-track" aria-hidden="true"><span id="progress-bar"></span></div>
@@ -119,9 +164,129 @@
             <aside class="safety-note"><span aria-hidden="true">↕</span><p><strong>Sequência essencial</strong>haste → macaquinho → balão → agarrador → Allihn → agarrador → entrada → saída</p></aside>
           </aside>
         </section>
+
+        <section class="reflux-theory" aria-labelledby="reflux-theory-title">
+          <header class="reflux-theory__header">
+            <p class="eyebrow">Fundamento experimental</p>
+            <h2 id="reflux-theory-title">Entenda o refluxo</h2>
+            <p class="reflux-theory__lead">O <strong>refluxo</strong> é uma técnica de aquecimento amplamente utilizada em Química Orgânica para manter uma mistura reacional próxima à temperatura de ebulição do solvente por períodos prolongados, reduzindo sua perda por evaporação. Na sequência interativa acima, você acompanhou o princípio essencial: o solvente vaporiza, sobe até o condensador, perde calor, condensa e retorna ao balão.</p>
+            <p class="reflux-cycle" aria-label="Ciclo do refluxo">vaporização → condensação → retorno ao meio reacional</p>
+          </header>
+
+          <div class="reflux-grid">
+            <article class="reflux-card"><h3>Por que isso é importante?</h3><p>Muitas reações orgânicas são lentas à temperatura ambiente. O aquecimento aumenta a energia cinética molecular e pode aumentar a frequência de colisões com energia suficiente para superar a barreira de ativação. O refluxo permite manter a reação aquecida de forma controlada e reprodutível, com menor perda de solvente.</p></article>
+            <article class="reflux-card"><h3>Escolha do solvente</h3><p>O ponto de ebulição do solvente influencia diretamente a temperatura de operação do refluxo. A escolha deve considerar a solubilidade dos reagentes, a estabilidade química do meio e a temperatura necessária para a transformação.</p></article>
+            <article class="reflux-card"><h3>Papel do condensador</h3><p>O condensador remove calor dos vapores e favorece sua condensação. A água de refrigeração deve entrar pelo bocal inferior e sair pelo superior, mantendo a camisa preenchida e uma troca térmica eficiente.</p></article>
+            <article class="reflux-card"><h3>Refluxo × destilação</h3><p>No refluxo, o condensado retorna ao mesmo balão. Na destilação, o vapor é condensado e coletado separadamente. As duas técnicas utilizam vaporização e condensação, mas possuem finalidades experimentais distintas.</p></article>
+          </div>
+
+          <p class="reflux-safety"><strong>Segurança:</strong> a parte superior do sistema deve permanecer aberta para a atmosfera. Um sistema aquecido e fechado pode desenvolver pressão interna. A fonte de aquecimento também deve poder ser afastada rapidamente por meio do macaquinho.</p>
+
+          <div class="reflux-references">
+            <h3>Fontes recomendadas</h3>
+            <ul>
+              <li>Royal Society of Chemistry (RSC) Education — <a href="https://edu.rsc.org/resources/heating-under-reflux/1075.article" target="_blank" rel="noopener noreferrer">Heating under reflux</a>.</li>
+              <li>Chemistry LibreTexts, Organic Chemistry Lab Techniques — <a href="https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Book%3A_Organic_Chemistry_Lab_Techniques_%28Nichols%29/01%3A_General_Techniques/1.04%3A_Heating_and_Cooling_Methods/1.4K%3A_Reflux" target="_blank" rel="noopener noreferrer">Reflux</a>.</li>
+            </ul>
+          </div>
+        </section>
       </main>
     </div>
     <noscript>Esta experiência requer JavaScript para exibir a montagem tridimensional.</noscript>
     <script type="module" src="./js/app.js?v=20260807-0929"></script>
+    <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        const steps = [
+          ["Aquecimento", "A manta fornece energia térmica à mistura no balão. Quando o solvente atinge sua temperatura de ebulição, inicia-se a formação contínua de vapor.", "A mistura recebe energia térmica e o solvente entra em ebulição."],
+          ["Vaporização", "O vapor do solvente sobe do balão em direção ao condensador. A parte superior do sistema permanece aberta à atmosfera.", "O vapor sobe do balão para o condensador."],
+          ["Condensação", "No condensador, a circulação de água remove calor do vapor. A água entra pelo bocal inferior e sai pelo superior, mantendo a camisa preenchida.", "O condensador remove calor e o vapor se transforma em líquido."],
+          ["Retorno ao balão", "O líquido condensado escorre por ação da gravidade e retorna ao balão, em vez de ser coletado em outro recipiente.", "O condensado retorna ao balão por gravidade."],
+          ["Ciclo contínuo", "Vaporização, condensação e retorno se repetem continuamente. Assim, a reação permanece aquecida por longo tempo com menor perda de solvente.", "O ciclo se repete enquanto o sistema permanece sob refluxo."]
+        ];
+        let index = 0;
+        let timer = null;
+        const howTab = document.getElementById("how-reflux-tab");
+        const completeTab = document.querySelector('[data-explore-view="complete"]');
+        const glasswareTab = document.querySelector('[data-explore-view="glassware"]');
+        const explorePanel = document.getElementById("explore-panel");
+        const howPanel = document.getElementById("how-reflux-panel");
+        const overlay = document.getElementById("reflux-process-overlay");
+        const title = document.getElementById("stage-title");
+        const counter = document.getElementById("reflux-how-counter");
+        const progress = document.getElementById("reflux-how-progress");
+        const stepTitle = document.getElementById("reflux-how-title");
+        const stepText = document.getElementById("reflux-how-text");
+        const overlayTitle = document.getElementById("reflux-overlay-title");
+        const overlayText = document.getElementById("reflux-overlay-text");
+        const previous = document.getElementById("reflux-how-previous");
+        const next = document.getElementById("reflux-how-next");
+        const play = document.getElementById("reflux-how-play");
+
+        function stop() {
+          if (timer) clearInterval(timer);
+          timer = null;
+          play.textContent = "▶ Iniciar sequência";
+        }
+
+        function render() {
+          const step = steps[index];
+          counter.textContent = `Etapa ${index + 1} de ${steps.length}`;
+          progress.style.width = `${((index + 1) / steps.length) * 100}%`;
+          stepTitle.textContent = step[0];
+          stepText.textContent = step[1];
+          overlayTitle.textContent = step[0];
+          overlayText.textContent = step[2];
+          previous.disabled = index === 0;
+          next.disabled = index === steps.length - 1;
+        }
+
+        function leaveHowMode() {
+          stop();
+          howPanel.hidden = true;
+          overlay.hidden = true;
+          explorePanel.hidden = false;
+          howTab.classList.remove("is-active");
+          howTab.setAttribute("aria-pressed", "false");
+        }
+
+        howTab.addEventListener("click", () => {
+          completeTab.click();
+          explorePanel.hidden = true;
+          howPanel.hidden = false;
+          overlay.hidden = false;
+          title.textContent = "Como funciona o refluxo";
+          completeTab.classList.remove("is-active");
+          completeTab.setAttribute("aria-pressed", "false");
+          glasswareTab.classList.remove("is-active");
+          glasswareTab.setAttribute("aria-pressed", "false");
+          howTab.classList.add("is-active");
+          howTab.setAttribute("aria-pressed", "true");
+          index = 0;
+          render();
+        });
+
+        completeTab.addEventListener("click", () => { if (!howPanel.hidden) leaveHowMode(); });
+        glasswareTab.addEventListener("click", () => { if (!howPanel.hidden) leaveHowMode(); });
+        document.querySelectorAll(".mode-button").forEach((button) => button.addEventListener("click", () => {
+          if (button.dataset.mode !== "explore") leaveHowMode();
+        }));
+
+        previous.addEventListener("click", () => { stop(); index = Math.max(0, index - 1); render(); });
+        next.addEventListener("click", () => { stop(); index = Math.min(steps.length - 1, index + 1); render(); });
+        play.addEventListener("click", () => {
+          if (timer) { stop(); return; }
+          index = 0;
+          render();
+          play.textContent = "■ Parar sequência";
+          timer = setInterval(() => {
+            if (index >= steps.length - 1) { stop(); return; }
+            index += 1;
+            render();
+          }, 3200);
+        });
+
+        render();
+      });
+    </script>
   </body>
 </html>
