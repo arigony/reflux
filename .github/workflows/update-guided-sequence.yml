@@ -1,0 +1,223 @@
+name: Update guided assembly sequence
+
+on:
+  push:
+    paths:
+      - '.github/workflows/update-guided-sequence.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  update-sequence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Apply eight-step sequence
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          import re
+
+          # 1) Core apparatus visibility/order
+          path = Path('js/apparatus.js')
+          text = path.read_text(encoding='utf-8')
+          new_steps = '''const STEP_PIECES = Object.freeze([
+            ["bench", "stand"],
+            ["bench", "stand", "lab-jack", "mantle"],
+            ["bench", "stand", "lab-jack", "mantle", "flask"],
+            ["bench", "stand", "lab-jack", "mantle", "flask", "clamp-lower"],
+            ["bench", "stand", "lab-jack", "mantle", "flask", "clamp-lower", "condenser"],
+            ["bench", "stand", "lab-jack", "mantle", "flask", "clamp-lower", "condenser", "clamp-upper"],
+            ["bench", "stand", "lab-jack", "mantle", "flask", "clamp-lower", "condenser", "clamp-upper", "faucet", "inlet-hose"],
+            ["bench", "stand", "lab-jack", "mantle", "flask", "clamp-lower", "condenser", "clamp-upper", "faucet", "inlet-hose", "drain", "outlet-hose"]
+          ]);'''
+          text, count = re.subn(r'const STEP_PIECES = Object\.freeze\(\[.*?\n\]\);', new_steps, text, count=1, flags=re.S)
+          if count != 1:
+              raise SystemExit('STEP_PIECES block not found exactly once')
+          replacements = {
+              'if (stepIndex >= 5) setWaterFlow(true);': 'if (stepIndex >= 7) setWaterFlow(true);',
+              'correctMarkers.visible = stepIndex === 2 || stepIndex === 4 || stepIndex === 5;': 'correctMarkers.visible = stepIndex === 3 || stepIndex === 5 || stepIndex === 7;',
+              'correctMarkers.children[0].visible = stepIndex === 2 || stepIndex === 5;': 'correctMarkers.children[0].visible = stepIndex === 3 || stepIndex === 7;',
+              'correctMarkers.children[1].visible = stepIndex === 4 || stepIndex === 5;': 'correctMarkers.children[1].visible = stepIndex === 5 || stepIndex === 7;',
+              'openTopMarker.visible = stepIndex === 3 || stepIndex === 5;': 'openTopMarker.visible = stepIndex === 4 || stepIndex === 7;'
+          }
+          for old, new in replacements.items():
+              if old not in text:
+                  raise SystemExit(f'Expected apparatus marker line missing: {old}')
+              text = text.replace(old, new, 1)
+          path.write_text(text, encoding='utf-8')
+
+          # 2) Guided controller
+          Path('js/assembly.js').write_text('''export const GUIDED_GROUPS = Object.freeze([
+            Object.freeze(["stand"]),
+            Object.freeze(["lab-jack", "mantle"]),
+            Object.freeze(["flask"]),
+            Object.freeze(["clamp-lower"]),
+            Object.freeze(["condenser"]),
+            Object.freeze(["clamp-upper"]),
+            Object.freeze(["faucet", "inlet-hose"]),
+            Object.freeze(["drain", "outlet-hose"])
+          ]);
+
+          export class GuidedAssemblyController {
+            constructor(steps) {
+              if (!Array.isArray(steps) || steps.length !== GUIDED_GROUPS.length) {
+                throw new Error(`A montagem guiada precisa ter exatamente ${GUIDED_GROUPS.length} etapas.`);
+              }
+              this.steps = [...steps].sort((a, b) => a.id - b.id);
+              this.index = 0;
+            }
+
+            get current() { return this.steps[this.index]; }
+            get progress() { return (this.index + 1) / this.steps.length; }
+            get isFirst() { return this.index === 0; }
+            get isLast() { return this.index === this.steps.length - 1; }
+
+            next() {
+              this.index = Math.min(this.index + 1, this.steps.length - 1);
+              return this.current;
+            }
+
+            previous() {
+              this.index = Math.max(this.index - 1, 0);
+              return this.current;
+            }
+
+            goTo(index) {
+              this.index = Math.max(0, Math.min(index, this.steps.length - 1));
+              return this.current;
+            }
+
+            reset() { this.index = 0; }
+          }
+          ''', encoding='utf-8')
+
+          # 3) Pedagogical step copy
+          steps = [
+            {
+              'id': 0,
+              'title': 'Posicionar a haste',
+              'instruction': 'Posicione o suporte universal com a haste vertical e a base firmemente apoiada sobre a bancada.',
+              'principle': 'A haste deve permanecer vertical e estável para receber os demais componentes sem transmitir tensão ao vidro.'
+            },
+            {
+              'id': 1,
+              'title': 'Posicionar o macaquinho',
+              'instruction': 'Apoie o macaquinho sobre a base do suporte e centralize a manta de aquecimento sobre sua plataforma.',
+              'principle': 'O macaquinho permite afastar rapidamente a fonte de calor; a manta permanece centralizada sob o balão.'
+            },
+            {
+              'id': 2,
+              'title': 'Posicionar o balão',
+              'instruction': 'Acomode o balão de uma boca na cavidade da manta, já com a barra magnética no interior.',
+              'principle': 'O pescoço fica vertical e o peso do balão permanece apoiado na manta, não no agarrador.'
+            },
+            {
+              'id': 3,
+              'title': 'Aplicar o agarrador inferior',
+              'instruction': 'Estabilize suavemente o pescoço do balão com o primeiro agarrador, abaixo da junta.',
+              'principle': 'O agarrador limita movimentos laterais, mas não sustenta o peso do balão nem cobre a junta.'
+            },
+            {
+              'id': 4,
+              'title': 'Encaixar o condensador',
+              'instruction': 'Encaixe o condensador Allihn na junta do balão e mantenha-o vertical.',
+              'principle': 'O alinhamento deve ser natural e a extremidade superior permanece aberta para a atmosfera.'
+            },
+            {
+              'id': 5,
+              'title': 'Aplicar o agarrador superior',
+              'instruction': 'Estabilize o corpo do condensador com o segundo agarrador, entre os bocais e longe deles.',
+              'principle': 'O agarrador mantém o Allihn vertical sem comprimir o vidro, bloquear bocais ou tensionar a junta.'
+            },
+            {
+              'id': 6,
+              'title': 'Conectar a mangueira de entrada de água',
+              'instruction': 'Conecte a torneira ao bocal inferior do condensador.',
+              'principle': 'A água de refrigeração deve entrar sempre pelo bocal inferior para preencher a camisa de baixo para cima.'
+            },
+            {
+              'id': 7,
+              'title': 'Conectar a mangueira de saída de água',
+              'instruction': 'Conecte o bocal superior do condensador ao ralo. Somente depois de conferir as duas conexões, abra a água.',
+              'principle': 'A água entra por baixo, sobe pela camisa e sai pelo bocal superior, evitando bolsões de ar e garantindo refrigeração eficiente.',
+              'checks': [
+                'Haste vertical e base estável',
+                'Macaquinho sob a manta e balão apoiado',
+                'Agarrador inferior abaixo da junta',
+                'Allihn vertical, aberto e estabilizado longe dos bocais',
+                'Entrada de água conectada ao bocal inferior',
+                'Saída de água conectada ao bocal superior e direcionada ao ralo'
+              ]
+            }
+          ]
+          Path('data/assembly-steps.json').write_text(json.dumps(steps, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+          # 4) iPhone Quick Look arrows and count
+          path = Path('js/quicklook.js')
+          text = path.read_text(encoding='utf-8')
+          new_targets = '''const GUIDED_TARGETS = Object.freeze([
+            Object.freeze(["stand"]),
+            Object.freeze(["lab-jack"]),
+            Object.freeze(["flask"]),
+            Object.freeze(["clamp-lower"]),
+            Object.freeze(["condenser"]),
+            Object.freeze(["clamp-upper"]),
+            Object.freeze(["inlet-hose"]),
+            Object.freeze(["outlet-hose"])
+          ]);'''
+          text, count = re.subn(r'const GUIDED_TARGETS = Object\.freeze\(\[.*?\n\]\);', new_targets, text, count=1, flags=re.S)
+          if count != 1:
+              raise SystemExit('GUIDED_TARGETS block not found exactly once')
+          text = text.replace('stepCount = 6', 'stepCount = 8')
+          path.write_text(text, encoding='utf-8')
+
+          # 5) App copy and AR fallback count
+          path = Path('js/app.js')
+          text = path.read_text(encoding='utf-8')
+          if 'Seis etapas essenciais' not in text:
+              raise SystemExit('App six-step label not found')
+          path.write_text(text.replace('Seis etapas essenciais', 'Oito etapas essenciais', 1), encoding='utf-8')
+
+          path = Path('js/ar.js')
+          text = path.read_text(encoding='utf-8')
+          text = text.replace('stepCount = 6', 'stepCount = 8')
+          path.write_text(text, encoding='utf-8')
+
+          # 6) Initial static counters and sequence note
+          path = Path('index.html')
+          text = path.read_text(encoding='utf-8')
+          text = text.replace('1 / 6', '1 / 8')
+          text = text.replace('Etapa 1 de 6', 'Etapa 1 de 8')
+          text = text.replace('bancada → macaquinho → manta → balão', 'haste → macaquinho → balão → agarrador → Allihn → agarrador → entrada → saída')
+          path.write_text(text, encoding='utf-8')
+          PY
+
+      - name: Verify sequence
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          steps = json.loads(Path('data/assembly-steps.json').read_text())
+          assert len(steps) == 8
+          assert [s['id'] for s in steps] == list(range(8))
+          assert 'Oito etapas essenciais' in Path('js/app.js').read_text()
+          assert '1 / 8' in Path('index.html').read_text()
+          assert 'stepIndex >= 7' in Path('js/apparatus.js').read_text()
+          assert 'Object.freeze(["inlet-hose"])' in Path('js/quicklook.js').read_text()
+          assert 'Object.freeze(["outlet-hose"])' in Path('js/quicklook.js').read_text()
+          print('Eight-step sequence verified.')
+          PY
+
+      - name: Commit sequence update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/apparatus.js js/assembly.js js/quicklook.js js/app.js js/ar.js data/assembly-steps.json index.html
+          git commit -m "Set eight-step reflux assembly sequence"
+          git push origin HEAD:main
