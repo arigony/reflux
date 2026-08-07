@@ -4,6 +4,7 @@ import { createApparatus } from "./apparatus.js";
 import { createInteractions } from "./interactions.js";
 import { GuidedAssemblyController } from "./assembly.js";
 import { createARExperience } from "./ar.js";
+import { createQuickLookExperience } from "./quicklook.js";
 
 const FALLBACK_AR_MESSAGE = "Este dispositivo ou navegador não oferece suporte à realidade aumentada. A montagem 3D continua disponível para explorar e montar.";
 const MODE_COPY = Object.freeze({
@@ -66,6 +67,54 @@ async function main() {
       $("#ar-panel").scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
     }
   });
+
+  const quickLook = createQuickLookExperience({ stepCount: steps.length });
+  let quickLookRequest = { mode: "complete", stepIndex: 0 };
+
+  function normalizeQuickLookRequest(options = {}) {
+    return {
+      mode: options.mode === "guided" ? "guided" : "complete",
+      stepIndex: Math.max(0, Math.min(Number(options.stepIndex) || 0, steps.length - 1))
+    };
+  }
+
+  function sameQuickLookRequest(first, second) {
+    return first.mode === second.mode && first.stepIndex === second.stepIndex;
+  }
+
+  async function prepareQuickLook(options = {}) {
+    if (!quickLook.supported) return false;
+
+    const request = normalizeQuickLookRequest(options);
+    quickLookRequest = request;
+    const button = $("#start-ar");
+    button.hidden = false;
+    button.disabled = true;
+    button.textContent = "Preparando RA no iPhone…";
+    $("#ar-status-title").textContent = "Preparando RA no iPhone";
+    $("#ar-status-message").textContent = request.mode === "guided"
+      ? `Gerando a etapa ${request.stepIndex + 1} para o AR Quick Look da Apple.`
+      : "Gerando a montagem para o AR Quick Look da Apple.";
+
+    try {
+      await quickLook.prepare(request);
+      if (!sameQuickLookRequest(request, quickLookRequest)) return true;
+      button.disabled = false;
+      button.textContent = "Iniciar realidade aumentada";
+      $("#ar-status-title").textContent = "RA disponível no iPhone";
+      $("#ar-status-message").textContent = "Toque no botão para abrir o AR Quick Look da Apple e posicionar a montagem sobre a bancada real.";
+      return true;
+    } catch (error) {
+      if (sameQuickLookRequest(request, quickLookRequest)) {
+        button.disabled = true;
+        button.textContent = "RA indisponível neste momento";
+        $("#ar-status-title").textContent = "Não foi possível preparar a RA";
+        $("#ar-status-message").textContent = "A visualização 3D continua disponível. Verifique a conexão e tente novamente.";
+      }
+      console.error(error);
+      return false;
+    }
+  }
 
   function setContextAction(id) {
     const button = $("#context-action");
@@ -178,7 +227,11 @@ async function main() {
     }
   }
 
-  $$(".mode-button").forEach((button) => button.addEventListener("click", () => setMode(button.dataset.mode)));
+  $$(".mode-button").forEach((button) => button.addEventListener("click", () => {
+    const mode = button.dataset.mode;
+    setMode(mode);
+    if (mode === "ar" && quickLook.supported) prepareQuickLook({ mode: "complete" });
+  }));
   $$('[data-explore-view]').forEach((button) => button.addEventListener("click", () => setExploreView(button.dataset.exploreView)));
   $$('[data-piece]').forEach((button) => button.addEventListener("click", () => selectPiece(button.dataset.piece)));
   $$('[data-contact]').forEach((button) => button.addEventListener("click", () => {
@@ -223,10 +276,20 @@ async function main() {
     }
   }
 
-  $("#start-ar").addEventListener("click", () => startAR({ mode: "complete" }));
+  $("#start-ar").addEventListener("click", () => {
+    if (quickLook.supported) {
+      if (!quickLook.launch(quickLookRequest)) prepareQuickLook(quickLookRequest);
+      return;
+    }
+    startAR({ mode: "complete" });
+  });
   $("#view-ar").addEventListener("click", () => {
     const stepIndex = guided.index;
     setMode("ar");
+    if (quickLook.supported) {
+      prepareQuickLook({ mode: "guided", stepIndex });
+      return;
+    }
     startAR({ mode: "guided", stepIndex });
   });
   $$('[data-ar-action]').forEach((button) => button.addEventListener("click", async () => {
@@ -251,8 +314,16 @@ async function main() {
   setMode("explore");
   renderARView({ mode: "complete", stepIndex: 0 });
 
-  // O 3D principal não deve depender da detecção opcional de WebXR.
+  // O 3D principal não deve depender da detecção opcional de RA.
   $("#scene-loading").classList.add("is-hidden");
+
+  if (quickLook.supported) {
+    $("#ar-status-title").textContent = "RA disponível no iPhone";
+    $("#ar-status-message").textContent = "Preparando o AR Quick Look da Apple para posicionar a montagem sobre a bancada real.";
+    $("#start-ar").hidden = false;
+    prepareQuickLook({ mode: "complete" });
+    return;
+  }
 
   const arSupported = await Promise.race([
     ar.checkSupport(),
