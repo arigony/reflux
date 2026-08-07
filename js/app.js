@@ -251,13 +251,18 @@ async function main() {
   setMode("explore");
   renderARView({ mode: "complete", stepIndex: 0 });
 
-  const arSupported = await ar.checkSupport();
+  // O 3D principal não deve depender da detecção opcional de WebXR.
+  $("#scene-loading").classList.add("is-hidden");
+
+  const arSupported = await Promise.race([
+    ar.checkSupport(),
+    new Promise((resolve) => setTimeout(() => resolve(false), 3000))
+  ]);
   $("#ar-status-title").textContent = arSupported ? "RA disponível neste dispositivo" : "Visualização 3D disponível";
   $("#ar-status-message").textContent = arSupported
     ? "Encontre uma superfície horizontal e toque para posicionar a montagem."
     : FALLBACK_AR_MESSAGE;
   $("#start-ar").hidden = !arSupported;
-  $("#scene-loading").classList.add("is-hidden");
 }
 
 main().catch((error) => {
