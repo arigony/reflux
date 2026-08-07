@@ -1,0 +1,63 @@
+name: Import working reflux site
+
+on:
+  push:
+    paths:
+      - '.github/workflows/import-working-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-working-site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout destination repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout known working source
+        run: |
+          rm -rf /tmp/lab_organic_refluxo
+          git clone --quiet https://github.com/arigony/lab_organic_refluxo.git /tmp/lab_organic_refluxo
+          cd /tmp/lab_organic_refluxo
+          git checkout --quiet a46944883562ebfdef2407e054979065abb2613d
+
+      - name: Copy working runtime files unchanged
+        run: |
+          cp /tmp/lab_organic_refluxo/.nojekyll ./.nojekyll
+          cp /tmp/lab_organic_refluxo/index.html ./index.html
+          rm -rf css data js vendor
+          cp -a /tmp/lab_organic_refluxo/css ./css
+          cp -a /tmp/lab_organic_refluxo/data ./data
+          cp -a /tmp/lab_organic_refluxo/js ./js
+          cp -a /tmp/lab_organic_refluxo/vendor ./vendor
+
+      - name: Verify required runtime files
+        run: |
+          test -f index.html
+          test -f css/main.css
+          test -f css/responsive.css
+          test -f data/assembly-steps.json
+          test -f data/pieces.json
+          test -f js/app.js
+          test -f js/apparatus.js
+          test -f js/ar.js
+          test -f js/assembly.js
+          test -f js/scene.js
+          test -f vendor/three.module.js
+          test -f vendor/addons/controls/OrbitControls.js
+
+      - name: Commit imported working site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .nojekyll index.html css data js vendor
+          if git diff --cached --quiet; then
+            echo "Working site already matches the source commit."
+            exit 0
+          fi
+          git commit -m "Import known working reflux site"
+          git push origin HEAD:main
