@@ -1,0 +1,66 @@
+name: Update reflux explanation
+
+on:
+  push:
+    paths:
+      - '.github/workflows/update-how-reflux.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  update-copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Expand how reflux works
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          path = Path('index.html')
+          text = path.read_text(encoding='utf-8')
+
+          old_initial = '<p class="panel-lead" id="reflux-how-text">A manta fornece energia térmica à mistura no balão. Quando o solvente atinge sua temperatura de ebulição, inicia-se a formação contínua de vapor.</p>'
+          new_initial = '<p class="panel-lead" id="reflux-how-text">A mistura reacional é aquecida próxima à temperatura de ebulição do solvente por períodos prolongados. Isso fornece energia continuamente à reação, enquanto o refluxo reduz a perda de solvente por evaporação. Quando o solvente entra em ebulição, seus vapores sobem em direção ao condensador.</p>'
+          if old_initial not in text:
+              raise SystemExit('Initial how-reflux text not found')
+          text = text.replace(old_initial, new_initial, 1)
+
+          old_lead = '<p class="reflux-theory__lead">O <strong>refluxo</strong> é uma técnica de aquecimento amplamente utilizada em Química Orgânica para manter uma mistura reacional próxima à temperatura de ebulição do solvente por períodos prolongados, reduzindo sua perda por evaporação. Na sequência interativa acima, você acompanhou o princípio essencial: o solvente vaporiza, sobe até o condensador, perde calor, condensa e retorna ao balão.</p>'
+          new_lead = '''<p class="reflux-theory__lead">No aquecimento sob <strong>refluxo</strong>, a mistura reacional é mantida próxima à temperatura de ebulição do solvente por períodos prolongados. Dessa forma, fornece-se energia continuamente à reação sem perder quantidades significativas de solvente por evaporação.</p>\n            <p class="reflux-theory__lead">Quando o solvente entra em ebulição, seus vapores sobem pelo sistema e alcançam o condensador Allihn. A circulação de água pela camisa externa remove calor do vapor; ao resfriar, ele condensa e retorna ao balão na forma líquida. Forma-se, assim, um ciclo contínuo de vaporização, condensação e retorno ao meio reacional, mantendo aproximadamente constante o volume da mistura durante o aquecimento prolongado.</p>'''
+          if old_lead not in text:
+              raise SystemExit('Theory lead not found')
+          text = text.replace(old_lead, new_lead, 1)
+
+          old_cycle = '<p class="reflux-cycle" aria-label="Ciclo do refluxo">vaporização → condensação → retorno ao meio reacional</p>'
+          new_cycle = '<p class="reflux-cycle" aria-label="Ciclo do refluxo">🔥 aquecimento → 💨 vaporização → ❄️ condensação → 💧 retorno ao balão → novo ciclo</p>'
+          if old_cycle not in text:
+              raise SystemExit('Reflux cycle text not found')
+          text = text.replace(old_cycle, new_cycle, 1)
+
+          old_step = '["Aquecimento", "A manta fornece energia térmica à mistura no balão. Quando o solvente atinge sua temperatura de ebulição, inicia-se a formação contínua de vapor.", "A mistura recebe energia térmica e o solvente entra em ebulição."]'
+          new_step = '["Aquecimento", "A mistura reacional é aquecida próxima à temperatura de ebulição do solvente por períodos prolongados. Isso fornece energia continuamente à reação, enquanto o refluxo reduz a perda de solvente por evaporação. Quando o solvente entra em ebulição, seus vapores sobem em direção ao condensador.", "A mistura é mantida próxima à ebulição do solvente, com menor perda por evaporação."]'
+          if old_step not in text:
+              raise SystemExit('Interactive heating step not found')
+          text = text.replace(old_step, new_step, 1)
+
+          path.write_text(text, encoding='utf-8')
+          PY
+
+      - name: Verify copy-only update
+        run: |
+          grep -q 'mistura reacional é aquecida próxima à temperatura de ebulição do solvente por períodos prolongados' index.html
+          grep -q 'mantendo aproximadamente constante o volume da mistura' index.html
+          grep -q '🔥 aquecimento → 💨 vaporização → ❄️ condensação → 💧 retorno ao balão → novo ciclo' index.html
+
+      - name: Commit expanded explanation
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Expand how reflux works explanation"
+          git push origin HEAD:main
