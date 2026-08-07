@@ -1,0 +1,44 @@
+[
+  {
+    "id": 0,
+    "title": "Preparar a base",
+    "instruction": "Posicione o suporte universal e apoie o macaquinho sobre sua base longa; centralize a manta sobre a plataforma.",
+    "principle": "A haste permanece lateral, a base fica sob o macaquinho e o elevador permite afastar rapidamente a fonte de calor."
+  },
+  {
+    "id": 1,
+    "title": "Posicionar o balão",
+    "instruction": "Acomode o balão de uma boca na cavidade da manta, já com a barra magnética no interior.",
+    "principle": "O pescoço fica vertical e o peso do balão permanece apoiado na manta, não na garra."
+  },
+  {
+    "id": 2,
+    "title": "Aplicar a garra inferior",
+    "instruction": "Estabilize suavemente o pescoço do balão com a primeira garra, abaixo da junta.",
+    "principle": "A garra limita movimentos laterais, mas não sustenta o peso do balão nem cobre a junta."
+  },
+  {
+    "id": 3,
+    "title": "Encaixar o condensador",
+    "instruction": "Encaixe o condensador Allihn na junta do balão e mantenha-o vertical.",
+    "principle": "O alinhamento deve ser natural e a extremidade superior permanece aberta para a atmosfera."
+  },
+  {
+    "id": 4,
+    "title": "Aplicar a garra superior",
+    "instruction": "Estabilize o corpo do condensador com a segunda garra, entre os bocais e longe deles.",
+    "principle": "A garra mantém o Allihn vertical sem comprimir o vidro, bloquear bocais ou tensionar a junta."
+  },
+  {
+    "id": 5,
+    "title": "Conectar as mangueiras",
+    "instruction": "Conecte primeiro a torneira ao bocal inferior; depois ligue o bocal superior ao ralo e somente então abra a água.",
+    "principle": "A água entra por baixo, sobe pela camisa e sai por cima depois de as duas mangueiras estarem seguras.",
+    "checks": [
+      "Macaquinho sob a manta e balão apoiado",
+      "Garra inferior abaixo da junta",
+      "Allihn vertical, aberto e estabilizado longe dos bocais",
+      "Torneira → bocal inferior → camisa → bocal superior → ralo"
+    ]
+  }
+]

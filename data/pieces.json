@@ -1,0 +1,98 @@
+[
+  {
+    "id": "bench",
+    "name": "Bancada aberta",
+    "alternativeName": "Superfície de trabalho",
+    "function": "Oferece uma base plana e organizada para toda a montagem.",
+    "correctPosition": "Afastada da borda e livre ao redor do conjunto.",
+    "commonError": "Montar perto da borda ou cercar o sistema com objetos."
+  },
+  {
+    "id": "stand",
+    "name": "Suporte universal",
+    "alternativeName": "Base e haste metálica",
+    "function": "Sua base sustenta o macaquinho; a haste lateral recebe as mufas e os braços das garras.",
+    "correctPosition": "Base metálica por baixo do macaquinho e haste ao lado do eixo balão–condensador.",
+    "commonError": "Deixar a base ao lado do macaquinho ou usar a haste para forçar o alinhamento."
+  },
+  {
+    "id": "lab-jack",
+    "name": "Macaquinho",
+    "alternativeName": "Elevador de laboratório",
+    "function": "Eleva a manta e permite afastar rapidamente a fonte de aquecimento.",
+    "correctPosition": "Centralizado sobre a base do suporte e sob a manta, com curso para baixar.",
+    "commonError": "Omitir o elevador ou colocá-lo ao lado da manta."
+  },
+  {
+    "id": "mantle",
+    "name": "Manta de aquecimento",
+    "alternativeName": "Manta aquecedora",
+    "function": "Acolhe o fundo redondo e fornece aquecimento sem chama aberta.",
+    "correctPosition": "Sobre a plataforma do macaquinho e alinhada ao balão.",
+    "commonError": "Apoiar a manta diretamente na bancada."
+  },
+  {
+    "id": "flask",
+    "name": "Balão de fundo redondo",
+    "alternativeName": "Balão de uma boca",
+    "function": "Contém a mistura e distribui o aquecimento de modo uniforme.",
+    "correctPosition": "Acomodado na manta, com o pescoço vertical sob o Allihn.",
+    "commonError": "Apertar a garra no corpo, na junta ou usá-la para sustentar o peso."
+  },
+  {
+    "id": "condenser",
+    "name": "Condensador Allihn",
+    "alternativeName": "Condensador de bulbos",
+    "function": "Resfria o vapor nos bulbos internos e devolve o condensado ao balão.",
+    "correctPosition": "Vertical, alinhado à junta e com o topo aberto para a atmosfera.",
+    "commonError": "Inclinar, tampar o topo ou prender a garra sobre um bocal lateral."
+  },
+  {
+    "id": "clamp-lower",
+    "name": "Garra inferior",
+    "alternativeName": "Estabilização do balão",
+    "function": "Limita movimentos laterais do pescoço sem sustentar o balão.",
+    "correctPosition": "Contato suave no pescoço, abaixo da junta, com pontas de borracha.",
+    "commonError": "Comprimir o vidro ou cobrir a junta esmerilhada."
+  },
+  {
+    "id": "clamp-upper",
+    "name": "Garra superior",
+    "alternativeName": "Estabilização do Allihn",
+    "function": "Mantém o condensador vertical sem tensionar a junta.",
+    "correctPosition": "No corpo externo, entre e longe dos bocais laterais.",
+    "commonError": "Prender um bocal ou usar a garra para corrigir desalinhamento."
+  },
+  {
+    "id": "inlet-hose",
+    "name": "Mangueira de entrada",
+    "alternativeName": "Torneira → bocal inferior",
+    "function": "Leva água da torneira ao bocal inferior e preenche a camisa de baixo para cima.",
+    "correctPosition": "Primeira mangueira: uma ponta na torneira e a outra no bocal inferior.",
+    "commonError": "Conectar a alimentação no bocal superior e inverter o fluxo."
+  },
+  {
+    "id": "outlet-hose",
+    "name": "Mangueira de saída",
+    "alternativeName": "Bocal superior → ralo",
+    "function": "Retira a água pelo alto da camisa e a conduz ao ralo.",
+    "correctPosition": "Segunda mangueira: uma ponta no bocal superior e a outra direcionada ao ralo.",
+    "commonError": "Deixar a saída fora do ralo ou conectar no bocal inferior."
+  },
+  {
+    "id": "faucet",
+    "name": "Torneira de água",
+    "alternativeName": "Fonte de água de resfriamento",
+    "function": "Fornece água para a camisa do condensador.",
+    "correctPosition": "Ligada primeiro à mangueira do bocal inferior.",
+    "commonError": "Abrir a água antes de conectar e direcionar as duas mangueiras."
+  },
+  {
+    "id": "drain",
+    "name": "Ralo de descarte",
+    "alternativeName": "Destino da água de saída",
+    "function": "Recebe a água que deixa o bocal superior do condensador.",
+    "correctPosition": "Com a extremidade da mangueira de saída firmemente direcionada para dentro.",
+    "commonError": "Deixar a mangueira solta, permitindo respingos sobre a bancada."
+  }
+]

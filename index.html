@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f1f6f4" />
+    <meta name="description" content="Laboratório 3D para explorar, montar e visualizar em realidade aumentada um sistema seguro de refluxo." />
+    <title>Laboratório Orgânico — Sistema de refluxo</title>
+    <link rel="stylesheet" href="./css/main.css" />
+    <link rel="stylesheet" href="./css/responsive.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#experience">Ir para a experiência</a>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Laboratório Orgânico — início">
+          <span class="brand-mark" aria-hidden="true">Q</span>
+          <span><strong>Laboratório Orgânico</strong><small>Montagem segura de refluxo</small></span>
+        </a>
+        <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">
+          <span aria-hidden="true">◫</span><span>Reduzir animações</span>
+        </button>
+      </header>
+
+      <main id="experience">
+        <nav class="mode-nav" aria-label="Modos da experiência">
+          <button class="mode-button is-active" type="button" data-mode="explore" aria-current="page"><span aria-hidden="true">01</span> Explorar</button>
+          <button class="mode-button" type="button" data-mode="guided"><span aria-hidden="true">02</span> Montagem guiada</button>
+          <button class="mode-button" type="button" data-mode="ar"><span aria-hidden="true">03</span> Ver em RA</button>
+        </nav>
+
+        <section class="workspace">
+          <section class="stage" aria-labelledby="stage-title">
+            <div class="stage-heading">
+              <div><p class="eyebrow" id="stage-kicker">Explorar</p><h1 id="stage-title">Montagem completa</h1></div>
+              <div class="explore-tabs" id="explore-tabs" aria-label="Vistas do modo explorar">
+                <button class="is-active" type="button" data-explore-view="complete" aria-pressed="true">Montagem completa</button>
+                <button type="button" data-explore-view="glassware" aria-pressed="false">Conhecer as vidrarias</button>
+              </div>
+            </div>
+
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="Modelo tridimensional interativo de uma montagem de refluxo"></canvas>
+              <div class="scene-loading" id="scene-loading" role="status"><span class="loading-ring" aria-hidden="true"></span>Preparando a bancada virtual…</div>
+              <div class="canvas-help" id="canvas-help">Arraste para girar · use dois dedos ou a roda para aproximar</div>
+              <div class="ar-overlay" id="ar-overlay" hidden>
+                <button class="ar-exit" type="button" data-ar-action="exit" aria-label="Sair da realidade aumentada">← Sair da RA</button>
+                <p class="ar-instruction" id="ar-instruction" aria-live="polite" role="status">Mova o celular lentamente para encontrar uma superfície.</p>
+                <div class="ar-utilities" data-ar-interface aria-label="Ajustes da realidade aumentada">
+                  <button type="button" data-ar-action="restore" aria-label="Restaurar escala e orientação">↻ <span>Restaurar</span></button>
+                  <button type="button" data-ar-action="reposition" aria-label="Reposicionar montagem">◎ <span>Reposicionar</span></button>
+                </div>
+                <section class="ar-step-panel" id="ar-step" data-ar-interface aria-label="Navegação da montagem em realidade aumentada">
+                  <div class="ar-step-copy">
+                    <span id="ar-step-count">Visão geral</span>
+                    <strong id="ar-step-title">Montagem completa</strong>
+                  </div>
+                  <div class="ar-step-navigation" id="ar-step-navigation" hidden>
+                    <button type="button" data-ar-action="previous" aria-label="Etapa anterior">←</button>
+                    <span id="ar-nav-count" aria-live="polite">1 / 6</span>
+                    <button type="button" data-ar-action="next" aria-label="Próxima etapa">→</button>
+                  </div>
+                  <div class="ar-view-actions">
+                    <button type="button" data-ar-action="guided">Ver passo a passo</button>
+                    <button type="button" data-ar-action="complete" hidden>Ver montagem completa</button>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            <div class="stage-footer"><p><span aria-hidden="true">◎</span> Toque numa peça para conhecê-la</p><button type="button" id="reset-camera">Reenquadrar</button></div>
+          </section>
+
+          <aside class="learning-card" id="learning-card" aria-live="polite">
+            <section id="explore-panel">
+              <p class="eyebrow">Componente em foco</p>
+              <h2 id="piece-name">Balão de fundo redondo</h2>
+              <p class="piece-alias" id="piece-alias">Balão de uma boca</p>
+              <p class="panel-lead" id="piece-function"></p>
+              <dl class="piece-facts">
+                <div><dt>Posição correta</dt><dd id="piece-position"></dd></div>
+                <div><dt>Atenção</dt><dd id="piece-attention"></dd></div>
+              </dl>
+              <div class="piece-pills" aria-label="Peças principais">
+                <button type="button" data-piece="flask">Balão</button><button type="button" data-piece="condenser">Allihn</button><button type="button" data-piece="clamp-lower">Garras</button>
+              </div>
+              <div class="contact-demo" id="contact-demo" hidden>
+                <p><span class="legend-dot correct"></span> verde: contato correto <span class="legend-dot incorrect"></span> vermelho: contato incorreto</p>
+                <div><button type="button" data-contact="correct">Contato correto</button><button type="button" data-contact="incorrect">Contato incorreto</button></div>
+              </div>
+              <button class="context-action" id="context-action" type="button">Mostrar fluxo da água</button>
+            </section>
+
+            <section id="guided-panel" hidden>
+              <div class="progress-meta"><p class="eyebrow">Montagem guiada</p><strong id="step-counter">Etapa 1 de 6</strong></div>
+              <div class="progress-track" aria-hidden="true"><span id="progress-bar"></span></div>
+              <h2 id="step-title"></h2><p class="panel-lead" id="step-instruction"></p><p class="step-principle" id="step-principle"></p>
+              <ul class="final-checks" id="final-checks" hidden></ul>
+              <div class="step-navigation"><button type="button" id="previous-step">Anterior</button><button class="primary-button" type="button" id="next-step">Próxima</button></div>
+              <div class="compact-actions"><button type="button" id="view-complete">Ver completa</button><button type="button" id="view-ar">Ver em RA</button></div>
+            </section>
+
+            <section id="ar-panel" hidden>
+              <p class="eyebrow">Realidade aumentada</p><h2>Compare com a bancada real</h2>
+              <p class="panel-lead">Encontre uma superfície, toque para posicionar e examine a montagem em escala.</p>
+              <div class="ar-status-card"><span aria-hidden="true">AR</span><div><strong id="ar-status-title">Verificando compatibilidade…</strong><p id="ar-status-message">Aguarde um instante.</p></div></div>
+              <button class="primary-button full-width" id="start-ar" type="button" hidden>Iniciar realidade aumentada</button>
+              <div class="gesture-guide"><p><strong>Um dedo</strong><span>arraste para girar</span></p><p><strong>Dois dedos</strong><span>faça pinça para ajustar a escala</span></p></div>
+              <p class="fallback-note">Sem RA, a montagem 3D continua totalmente disponível.</p>
+            </section>
+
+            <aside class="safety-note"><span aria-hidden="true">↕</span><p><strong>Sequência essencial</strong>bancada → macaquinho → manta → balão</p></aside>
+          </aside>
+        </section>
+      </main>
+    </div>
+    <noscript>Esta experiência requer JavaScript para exibir a montagem tridimensional.</noscript>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

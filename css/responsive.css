@@ -1,0 +1,62 @@
+@media (max-width: 980px) {
+  #experience { padding: 0.8rem; }
+  .workspace { grid-template-columns: minmax(0, 1fr) 292px; gap: 0.75rem; }
+  .stage { grid-template-rows: auto minmax(470px, 1fr) auto; }
+  .canvas-wrap { min-height: 470px; }
+  .learning-card { padding: 1rem; }
+}
+
+@media (max-width: 760px) {
+  .topbar { height: 60px; padding: 0 0.8rem; }
+  .brand-mark { width: 36px; height: 36px; }
+  .brand small { display: none; }
+  .motion-toggle { width: 44px; padding: 0; justify-content: center; }
+  .motion-toggle span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  #experience { padding: 0.6rem; }
+  .mode-nav { margin-bottom: 0.6rem; }
+  .mode-button { min-height: 44px; gap: 0.28rem; font-size: 0.68rem; }
+  .mode-button span { display: none; }
+  .workspace { display: block; min-height: 0; }
+  .stage { display: block; }
+  .stage-heading { min-height: 0; align-items: flex-start; padding: 0.35rem 0.15rem 0.6rem; }
+  .stage-heading h1 { font-size: 1.45rem; }
+  .explore-tabs { max-width: 58%; }
+  .explore-tabs button { min-height: 34px; padding: 0 0.45rem; font-size: 0.59rem; line-height: 1.1; }
+  .canvas-wrap { min-height: 52vh; height: 52vh; border-radius: 16px; }
+  .stage-footer { min-height: 42px; }
+  .learning-card { min-height: auto; margin-top: 0.35rem; padding: 1rem; border-radius: 16px; }
+  .learning-card h2 { font-size: 1.35rem; }
+  .panel-lead { margin: 0.65rem 0 0.75rem; }
+  .piece-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+  .piece-facts div { padding: 0.65rem 0; }
+  .safety-note { margin-top: 1rem; }
+  .ar-instruction { top: max(4.35rem, calc(env(safe-area-inset-top) + 4.1rem)); width: min(92%, 430px); }
+  .ar-step-panel { width: min(430px, calc(100% - 1rem)); }
+}
+
+@media (max-width: 460px) {
+  .brand strong { font-size: 0.82rem; }
+  .stage-heading { display: block; }
+  .explore-tabs { max-width: none; margin-top: 0.55rem; }
+  .explore-tabs button { flex: 1; }
+  .canvas-wrap { min-height: 46vh; height: 46vh; }
+  .canvas-help { width: max-content; font-size: 0.58rem; }
+  .piece-facts { display: block; }
+  .ar-exit { min-width: 100px; padding: 0 0.65rem; }
+  .ar-utilities { gap: 0.28rem; }
+  .ar-utilities button { min-width: 44px; padding: 0 0.55rem; }
+  .ar-utilities button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ar-step-copy { padding: 0.65rem 0.75rem; }
+  .ar-step-panel { bottom: max(calc(env(safe-area-inset-bottom) + 72px), 82px); }
+}
+
+@media (max-height: 650px) {
+  .ar-instruction { top: max(3.8rem, calc(env(safe-area-inset-top) + 3.6rem)); padding: 0.55rem 0.7rem; }
+  .ar-step-panel { bottom: max(calc(env(safe-area-inset-bottom) + 58px), 68px); }
+  .ar-step-copy { padding-block: 0.55rem; }
+  .ar-step-navigation button { min-height: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
