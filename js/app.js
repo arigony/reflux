@@ -1,10 +1,10 @@
 import * as THREE from "../vendor/three.module.js";
 import { createScene } from "./scene.js";
-import { createApparatus } from "./apparatus.js";
+import { createApparatus } from "./apparatus.js?v=20260807-0929";
 import { createInteractions } from "./interactions.js";
-import { GuidedAssemblyController } from "./assembly.js";
-import { createARExperience } from "./ar.js";
-import { createQuickLookExperience } from "./quicklook.js";
+import { GuidedAssemblyController } from "./assembly.js?v=20260807-0929";
+import { createARExperience } from "./ar.js?v=20260807-0929";
+import { createQuickLookExperience } from "./quicklook.js?v=20260807-0929";
 
 const FALLBACK_AR_MESSAGE = "Este dispositivo ou navegador não oferece suporte à realidade aumentada. A montagem 3D continua disponível para explorar e montar.";
 const MODE_COPY = Object.freeze({
@@ -17,7 +17,7 @@ const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
 async function loadData() {
-  const responses = await Promise.all(["./data/pieces.json", "./data/assembly-steps.json"].map((url) => fetch(url)));
+  const responses = await Promise.all(["./data/pieces.json", "./data/assembly-steps.json?v=20260807-0929"].map((url) => fetch(url, { cache: "no-store" })));
   const failed = responses.find((response) => !response.ok);
   if (failed) throw new Error(`Falha ao carregar os dados pedagógicos: ${failed.status}`);
   return Promise.all(responses.map((response) => response.json()));
