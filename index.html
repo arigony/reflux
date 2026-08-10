@@ -8,13 +8,6 @@
     <title>Laboratório Orgânico — Sistema de refluxo</title>
     <link rel="stylesheet" href="./css/main.css" />
     <link rel="stylesheet" href="./css/responsive.css" />
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "./vendor/three.module.js"
-        }
-      }
-    </script>
     <style>
       .explore-tabs.explore-tabs--three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .reflux-process-overlay { position: absolute; top: .8rem; left: 50%; z-index: 3; transform: translateX(-50%); width: min(88%, 520px); padding: .7rem .9rem; border: 1px solid rgba(184,216,231,.95); border-radius: 12px; background: rgba(255,255,255,.93); box-shadow: 0 8px 24px rgba(27,63,52,.08); color: #174f68; text-align: center; backdrop-filter: blur(8px); pointer-events: none; }
@@ -156,6 +149,11 @@
               <p class="eyebrow">Realidade aumentada</p><h2>Compare com a bancada real</h2>
               <p class="panel-lead">Encontre uma superfície, toque para posicionar e examine a montagem em escala.</p>
               <div class="ar-status-card"><span aria-hidden="true">AR</span><div><strong id="ar-status-title">Verificando compatibilidade…</strong><p id="ar-status-message">Aguarde um instante.</p></div></div>
+              <section class="quicklook-step-picker" id="quicklook-step-picker" hidden aria-labelledby="quicklook-step-title">
+                <h3 id="quicklook-step-title">Escolha uma etapa</h3>
+                <p>Abra uma etapa no AR Quick Look. Ao fechá-la, você retorna aqui para avançar.</p>
+                <div class="quicklook-step-grid" id="quicklook-step-grid" aria-label="Oito etapas da montagem em realidade aumentada"></div>
+              </section>
               <button class="primary-button full-width" id="start-ar" type="button" hidden>Iniciar realidade aumentada</button>
               <div class="gesture-guide"><p><strong>Um dedo</strong><span>arraste para girar</span></p><p><strong>Dois dedos</strong><span>faça pinça para ajustar a escala</span></p></div>
               <p class="fallback-note">Sem RA, a montagem 3D continua totalmente disponível.</p>
@@ -195,7 +193,7 @@
       </main>
     </div>
     <noscript>Esta experiência requer JavaScript para exibir a montagem tridimensional.</noscript>
-    <script type="module" src="./js/app.js?v=20260807-0929"></script>
+    <script type="module" src="./js/app.js?v=20260810-quicklook-steps"></script>
     <script>
       window.addEventListener("DOMContentLoaded", () => {
         const steps = [

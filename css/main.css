@@ -157,6 +157,47 @@ button:disabled { cursor: not-allowed; opacity: 0.48; }
 .ar-status-card > span { width: 39px; height: 39px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 10px; background: white; color: var(--blue); font-size: 0.72rem; font-weight: 900; }
 .ar-status-card strong { display: block; color: #155f81; font-size: 0.75rem; }
 .ar-status-card p { margin: 0.25rem 0 0; color: #416a7c; font-size: 0.68rem; line-height: 1.4; }
+.quicklook-step-picker { margin-top: 0.9rem; }
+.quicklook-step-picker h3 { margin: 0; color: var(--green-dark); font-size: 0.82rem; }
+.quicklook-step-picker > p { margin: 0.35rem 0 0.7rem; color: var(--muted); font-size: 0.68rem; line-height: 1.45; }
+.quicklook-step-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+.quicklook-step-button {
+  position: relative;
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.48rem 0.55rem;
+  border: 1px solid #b6d2c8;
+  border-radius: 11px;
+  background: var(--surface-soft);
+  color: var(--green-dark);
+  text-decoration: none;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.quicklook-step-button::before {
+  content: attr(data-step);
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 0.65rem;
+  font-weight: 900;
+}
+.quicklook-step-button::after {
+  content: attr(data-title);
+  font-size: 0.67rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.quicklook-step-button:hover { border-color: #7fb7a4; background: #f8fbfa; }
+.quicklook-step-button:active { transform: translateY(1px); }
+.quicklook-step-button[aria-current="step"] { border-color: var(--green); background: var(--green-soft); box-shadow: 0 0 0 2px rgba(23, 139, 103, 0.12); }
+.quicklook-step-button img { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0.01; pointer-events: none; }
 .gesture-guide { margin-top: 1rem; border-top: 1px solid var(--line); }
 .gesture-guide p { display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding: 0.65rem 0; border-bottom: 1px solid var(--line); font-size: 0.72rem; }
 .gesture-guide span { color: var(--muted); text-align: right; }
